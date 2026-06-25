@@ -122,7 +122,13 @@ async function submit(){
   finally{spin.classList.add('d-none');}
 }
 
-async function load(){ all=await get('/api/results'); render(all); }
+async function load(){
+  try { all=await get('/api/results'); render(all); }
+  catch(e) {
+    document.getElementById('list').innerHTML = `<tr><td colspan="8" class="text-center text-danger py-3">Failed to load results: ${e.message} <button class="btn btn-sm btn-outline-danger ms-2" onclick="load()">Retry</button></td></tr>`;
+    throw e;
+  }
+}
 function filter(){ const f=document.getElementById('fpid').value.toLowerCase(); render(f?all.filter(r=>r.patientId?.toLowerCase().includes(f)):all); }
 
 function render(rows){
@@ -138,7 +144,8 @@ function render(rows){
     : '<tr><td colspan="8" class="text-center text-muted py-3">No results yet</td></tr>';
 }
 
-load();
+// Initial load with retries — survives a startup race where the API is not ready yet.
+(async ()=>{ for(let i=0;i<5;i++){ try{ await load(); return; } catch{ await new Promise(r=>setTimeout(r,800)); } } })();
 </script>
 </body>
 </html>
