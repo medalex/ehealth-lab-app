@@ -104,6 +104,14 @@
 
 <script>
 const API = 'http://localhost:3002';
+
+// Copies text and shows on the button for a moment that it was copied.
+function copyText(btn, text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const was=btn.textContent; btn.textContent='✓'; btn.disabled=true;
+    setTimeout(()=>{ btn.textContent=was; btn.disabled=false; },1500);
+  });
+}
 let all = [];
 
 // Access token of the signed-in staff member (POST /auth/login), kept in this page only: a reload signs out.
@@ -155,7 +163,7 @@ function filter(){ const f=document.getElementById('fpid').value.toLowerCase(); 
 function render(rows){
   document.getElementById('list').innerHTML = rows.length
     ? rows.map(r=>`<tr>
-        <td class="mono" title="${r.patientId}">${r.patientId?.split(':').pop().slice(0,8)}… <button class="btn btn-link p-0" onclick="navigator.clipboard.writeText('${r.patientId}')">📋</button></td>
+        <td class="mono" title="${r.patientId}">${r.patientId?.split(':').pop().slice(0,8)}… <button class="btn btn-link p-0" onclick="copyText(this,'${r.patientId}')">📋</button></td>
         <td>${r.loincCode}</td><td>${r.metric}</td>
         <td><strong>${r.value}</strong></td><td>${r.unit}</td>
         <td>${new Date(r.measuredAt).toLocaleDateString()}</td>
