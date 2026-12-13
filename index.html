@@ -54,7 +54,7 @@
       <div class="row g-2">
         <div class="col-sm-4">
           <label>Patient ID</label>
-          <input id="pid" class="form-control form-control-sm" placeholder="Patient UUID (from Patient Portal)">
+          <input id="pid" class="form-control form-control-sm" placeholder="did:mfssia:patient:… (from Patient Portal)">
         </div>
         <div class="col-sm-3">
           <label>Test (LOINC)</label>
@@ -86,7 +86,7 @@
     <div class="panel-head d-flex justify-content-between align-items-center">
       Results
       <div class="d-flex gap-2">
-        <input id="fpid" class="form-control form-control-sm" placeholder="Filter by patient UUID" style="width:220px" oninput="filter()">
+        <input id="fpid" class="form-control form-control-sm" placeholder="Filter by patient ID" style="width:220px" oninput="filter()">
         <button class="btn btn-outline-secondary btn-sm" onclick="load()">↻ All</button>
       </div>
     </div>
@@ -155,7 +155,7 @@ function filter(){ const f=document.getElementById('fpid').value.toLowerCase(); 
 function render(rows){
   document.getElementById('list').innerHTML = rows.length
     ? rows.map(r=>`<tr>
-        <td class="mono">${r.patientId?.slice(0,8)}… <button class="btn btn-link p-0" onclick="navigator.clipboard.writeText('${r.patientId}')">📋</button></td>
+        <td class="mono" title="${r.patientId}">${r.patientId?.split(':').pop().slice(0,8)}… <button class="btn btn-link p-0" onclick="navigator.clipboard.writeText('${r.patientId}')">📋</button></td>
         <td>${r.loincCode}</td><td>${r.metric}</td>
         <td><strong>${r.value}</strong></td><td>${r.unit}</td>
         <td>${new Date(r.measuredAt).toLocaleDateString()}</td>
